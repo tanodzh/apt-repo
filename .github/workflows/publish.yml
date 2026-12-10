@@ -1,0 +1,68 @@
+# Rebuild the apt repository from pool/ and publish it to GitHub Pages,
+# https://tanodzh.github.io/apt-repo/, on every push to main (a producer adding
+# its .debs) and by hand.
+#
+# The indexes are signed with the repo secret APT_SIGNING_KEY: the ASCII-armored
+# private key. Its public half is keys/tanodzh-apt.asc, served as keyring.asc.
+# Pages must be set to deploy from GitHub Actions (Settings -> Pages -> Source).
+
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  # A newer push supersedes a publish still running: it builds from a pool
+  # that already holds everything the older one had.
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and sign the repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the repository's tools
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends apt-utils gnupg xz-utils
+      - name: Import the signing key
+        # The secret is referenced explicitly: this account does not inject
+        # repo secrets into the steps' environment on its own.
+        env:
+          SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          gpg_home="$RUNNER_TEMP/gnupg"
+          mkdir -p "$gpg_home" && chmod 700 "$gpg_home"
+          printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/apt-key.asc"
+          gpg --homedir "$gpg_home" --batch --import "$RUNNER_TEMP/apt-key.asc"
+          rm "$RUNNER_TEMP/apt-key.asc"
+      - name: Build the site
+        env:
+          GNUPGHOME: ${{ runner.temp }}/gnupg
+        run: scripts/build-site.sh
+      - name: Check the served key is the committed one
+        run: |
+          served=$(gpg --show-keys --with-colons site/keyring.asc | awk -F: '$1 == "fpr" { print $10; exit }')
+          committed=$(gpg --show-keys --with-colons keys/tanodzh-apt.asc | awk -F: '$1 == "fpr" { print $10; exit }')
+          [ "$served" = "$committed" ] || { echo "error: signing key $served is not keys/tanodzh-apt.asc ($committed)" >&2; exit 1; }
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
