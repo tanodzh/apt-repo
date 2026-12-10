@@ -34,8 +34,9 @@ apt-get update
    `APT_REPO_DEPLOY_KEY`.
 2. In the producer's release job: clone this repo with that key, copy the
    new .debs into `pool/<component>/`, commit, and push. If the push is
-   rejected because someone else pushed first, `git pull --rebase` and push
-   again.
+   rejected because someone else pushed first, fetch the newest `main`, reset
+   onto it, add the .debs again and push again (govor's `release.yml` does
+   this).
 
 ## Limits
 
