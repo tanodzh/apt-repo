@@ -8,8 +8,8 @@ Pages at <https://tanodzh.github.io/apt-repo/>.
 List only the components the box needs:
 
 ```sh
-curl -fsSL https://tanodzh.github.io/apt-repo/keyring.asc -o /etc/apt/keyrings/tanodzh.asc
-echo "deb [signed-by=/etc/apt/keyrings/tanodzh.asc] https://tanodzh.github.io/apt-repo/ stable govor" > /etc/apt/sources.list.d/tanodzh.list
+curl -fsSL https://tanodzh.github.io/apt-repo/keyring.asc -o /etc/apt/keyrings/devton.asc
+echo "deb [signed-by=/etc/apt/keyrings/devton.asc] https://tanodzh.github.io/apt-repo/ stable govor" > /etc/apt/sources.list.d/devton.list
 apt-get update
 ```
 

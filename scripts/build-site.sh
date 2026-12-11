@@ -101,8 +101,8 @@ cp -a pool site/
   <h1>tanodzh apt repository</h1>
   <p>Components: ${components[*]}</p>
   <p>For a box, not a browser (list only the components it needs):</p>
-  <pre>curl -fsSL $URL/keyring.asc -o /etc/apt/keyrings/tanodzh.asc
-echo "deb [signed-by=/etc/apt/keyrings/tanodzh.asc] $URL/ $SUITE ${components[*]}" &gt; /etc/apt/sources.list.d/tanodzh.list
+  <pre>curl -fsSL $URL/keyring.asc -o /etc/apt/keyrings/devton.asc
+echo "deb [signed-by=/etc/apt/keyrings/devton.asc] $URL/ $SUITE ${components[*]}" &gt; /etc/apt/sources.list.d/devton.list
 apt-get update</pre>
   <h2>Packages</h2>
   <ul>
